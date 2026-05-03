@@ -6,7 +6,7 @@ from typing import List
 def extract_frames(
     video_path: str,
     output_dir: str,
-    max_frames: int = 16
+    max_frames: int = 30
 ) -> List[str]:
     video_path = str(video_path)
     output_dir = Path(output_dir)

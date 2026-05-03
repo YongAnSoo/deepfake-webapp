@@ -1,0 +1,31 @@
+{
+  "model_name": "efficientnet_b0",
+  "total_epochs": 17,
+  "best_epoch": 12,
+  "best_metric": 0.9449523413759967,
+  "metric_name": "AUC",
+  "total_time_seconds": 1602.7943241596222,
+  "final_train_metrics": {
+    "loss": 0.12385640331104988,
+    "accuracy": 0.9459757442116868,
+    "precision": 0.9279279279279279,
+    "recall": 0.9129734085414988,
+    "f1": 0.9203899268887084,
+    "auc": 0.9895239017954829
+  },
+  "final_val_metrics": {
+    "loss": 0.43719102726383835,
+    "accuracy": 0.865546218487395,
+    "precision": 0.7669902912621359,
+    "recall": 0.855595667870036,
+    "f1": 0.8088737201365188,
+    "auc": 0.9364594966625978
+  },
+  "config": {
+    "batch_size": 16,
+    "learning_rate": 5e-05,
+    "weight_decay": 1e-05,
+    "image_size": 224,
+    "patience": 5
+  }
+}

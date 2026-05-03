@@ -1,0 +1,20 @@
+{
+  "video_fake_prob": 1.0,
+  "video_real_prob": 0.0,
+  "video_label": "fake",
+  "num_faces": 1,
+  "method": "top_vote",
+  "risk_score": 100.0,
+  "confidence": 1.0,
+  "consistency": 1.0,
+  "severity": "high",
+  "face_stats": {
+    "mean_fake_prob": 0.567617654800415,
+    "std_fake_prob": 0.0,
+    "min_fake_prob": 0.567617654800415,
+    "max_fake_prob": 0.567617654800415,
+    "median_fake_prob": 0.567617654800415
+  },
+  "video_path": "data/kaggle_dfdc/00/htorvhbcae.mp4",
+  "num_frames": 30
+}

@@ -1,0 +1,20 @@
+{
+  "video_fake_prob": 0.0,
+  "video_real_prob": 1.0,
+  "video_label": "real",
+  "num_faces": 30,
+  "method": "top_vote",
+  "risk_score": 0.0,
+  "confidence": 1.0,
+  "consistency": 0.9511719236257181,
+  "severity": "low",
+  "face_stats": {
+    "mean_fake_prob": 0.1897454726199309,
+    "std_fake_prob": 0.04882807637428193,
+    "min_fake_prob": 0.08013243228197098,
+    "max_fake_prob": 0.2609277367591858,
+    "median_fake_prob": 0.198247492313385
+  },
+  "video_path": "data/raw_videos/fake/btizoxwqwp.mp4",
+  "num_frames": 30
+}

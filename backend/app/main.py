@@ -4,18 +4,14 @@ from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
-from app.video_utils import extract_frames
-from app.inference import predict_video_from_frames
+from app.inference import predict_video_file
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads"
-OUTPUT_DIR = BASE_DIR / "outputs"
 
 UPLOAD_DIR.mkdir(exist_ok=True)
-OUTPUT_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(title="Deepfake Detection API")
 
@@ -26,8 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
 
 
 @app.get("/health")
@@ -41,7 +35,6 @@ def health_check():
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     allowed_extensions = [".mp4", ".mov", ".avi", ".mkv"]
-
     file_ext = Path(file.filename).suffix.lower()
 
     if file_ext not in allowed_extensions:
@@ -51,32 +44,64 @@ async def predict(file: UploadFile = File(...)):
         )
 
     task_id = str(uuid.uuid4())
-
     video_path = UPLOAD_DIR / f"{task_id}{file_ext}"
-    task_output_dir = OUTPUT_DIR / task_id
-    frames_dir = task_output_dir / "frames"
 
     try:
         with open(video_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        frame_paths = extract_frames(
-            video_path=str(video_path),
-            output_dir=str(frames_dir),
-            max_frames=16
-        )
+        raw_result = predict_video_file(str(video_path))
 
-        result = predict_video_from_frames(frame_paths)
+        if raw_result.get("error"):
+            return {
+                "task_id": task_id,
+                "filename": file.filename,
+                "label": raw_result.get("video_label", "unknown"),
+                "fake_probability": raw_result.get("video_fake_prob", 0.5),
+                "real_probability": raw_result.get("video_real_prob", 0.5),
+                "frames_analyzed": raw_result.get("num_frames", 0),
+                "suspicious_frames": [],
+                "explanation": {
+                    "summary": "检测流程未能完成。",
+                    "main_reasons": [
+                        f"错误类型：{raw_result.get('error')}",
+                        "可能原因包括：视频无法抽帧、未检测到人脸，或视频质量较低。"
+                    ]
+                },
+                "raw_result": raw_result,
+            }
 
-        for item in result["suspicious_frames"]:
-            frame_path = Path(item["frame_path"])
-            item["frame_url"] = f"/outputs/{task_id}/frames/{frame_path.name}"
-            del item["frame_path"]
+        fake_probability = round(float(raw_result.get("video_fake_prob", 0.5)), 4)
+        real_probability = round(float(raw_result.get("video_real_prob", 1 - fake_probability)), 4)
+        label = raw_result.get("video_label", "unknown")
 
         return {
             "task_id": task_id,
             "filename": file.filename,
-            **result
+            "label": label,
+            "fake_probability": fake_probability,
+            "real_probability": real_probability,
+            "frames_analyzed": raw_result.get("num_frames", 0),
+            "suspicious_frames": [],
+            "explanation": {
+                "summary": "系统已使用原始模型模块的完整视频检测流程进行判断。",
+                "main_reasons": [
+                    "检测流程使用原始 predict_video.py。",
+                    "抽帧方式使用 FRAME_INTERVAL=10。",
+                    "每个视频最多分析 MAX_FRAMES_PER_VIDEO=30 帧。",
+                    "视频级融合方式使用 top_vote。",
+                    f"检测到并参与融合的人脸数量：{raw_result.get('num_faces', 0)}。",
+                    f"融合方法：{raw_result.get('method', 'top_vote')}。"
+                ]
+            },
+            "model_result": {
+                "risk_score": raw_result.get("risk_score"),
+                "confidence": raw_result.get("confidence"),
+                "consistency": raw_result.get("consistency"),
+                "severity": raw_result.get("severity"),
+                "face_stats": raw_result.get("face_stats"),
+            },
+            "raw_result": raw_result,
         }
 
     except Exception as e:
